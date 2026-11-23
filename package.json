@@ -1,0 +1,1 @@
+{"name":"vice-beauty","version":"0.1.0","private":true,"type":"module","scripts":{"dev":"wrangler pages dev public","db:init":"wrangler d1 migrations apply vice-beauty --local","test":"node --test tests/*.test.js"},"devDependencies":{"wrangler":"^4.0.0"}}

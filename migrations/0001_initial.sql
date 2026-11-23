@@ -1,0 +1,10 @@
+PRAGMA foreign_keys = ON;
+CREATE TABLE services (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price INTEGER NOT NULL, duration INTEGER NOT NULL CHECK(duration > 0 AND duration % 30 = 0));
+CREATE TABLE masters (id INTEGER PRIMARY KEY, name TEXT NOT NULL, description TEXT NOT NULL);
+CREATE TABLE master_services (master_id INTEGER NOT NULL REFERENCES masters(id), service_id INTEGER NOT NULL REFERENCES services(id), PRIMARY KEY(master_id, service_id));
+CREATE TABLE schedule (master_id INTEGER NOT NULL REFERENCES masters(id), day TEXT NOT NULL, start_minute INTEGER NOT NULL, end_minute INTEGER NOT NULL, PRIMARY KEY(master_id, day), CHECK(start_minute >= 0 AND end_minute <= 1440 AND start_minute < end_minute));
+CREATE TABLE bookings (id TEXT PRIMARY KEY, master_id INTEGER NOT NULL REFERENCES masters(id), service_id INTEGER NOT NULL REFERENCES services(id), day TEXT NOT NULL, start_minute INTEGER NOT NULL, duration INTEGER NOT NULL, visitor_name TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE occupied (master_id INTEGER NOT NULL, day TEXT NOT NULL, minute INTEGER NOT NULL, booking_id TEXT NOT NULL REFERENCES bookings(id) ON DELETE CASCADE, PRIMARY KEY(master_id,day,minute));
+INSERT INTO services VALUES (1,'Стрижка и укладка','Волосы',3500,90),(2,'Маникюр с покрытием','Ногти',2800,90),(3,'Архитектура бровей','Брови',1900,60),(4,'Ламинирование ресниц','Ресницы',3200,90);
+INSERT INTO masters VALUES (1,'Алиса Морозова','Стилист по волосам'),(2,'Мира Белова','Мастер ногтевого сервиса'),(3,'Ева Соколова','Мастер по бровям и ресницам');
+INSERT INTO master_services VALUES (1,1),(2,2),(3,3),(3,4);
