@@ -20,7 +20,7 @@ async function available(db, serviceId, masterId, day) {
 }
 
 export async function onRequest({ request, env, params }) {
-  const limited = await limitResponse(env, 'client');
+  const limited = await limitResponse(env, 'client', request);
   if (limited) return limited;
   const path = (params.path || []).join('/');
   const url = new URL(request.url);

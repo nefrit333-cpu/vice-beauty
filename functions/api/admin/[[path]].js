@@ -21,7 +21,7 @@ export async function authorized(request, env) {
 }
 
 export async function onRequest({request, env, params}) {
-  const limited = await limitResponse(env, 'admin');
+  const limited = await limitResponse(env, 'admin', request);
   if (limited) return limited;
   const path = (params.path || []).join('/');
   const url = new URL(request.url);

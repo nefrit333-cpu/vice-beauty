@@ -2,7 +2,7 @@ import { authorized } from './api/admin/[[path]].js';
 import { limitResponse } from './limit.js';
 
 export async function onRequestGet({request, env}) {
-  const limited = await limitResponse(env, 'admin');
+  const limited = await limitResponse(env, 'admin', request);
   if (limited) return limited;
   try {
     if (!await authorized(request, env)) return new Response(null,{status:302,headers:{Location:'/api/admin/login','Cache-Control':'no-store'}});

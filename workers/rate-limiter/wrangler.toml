@@ -1,0 +1,16 @@
+name = "vice-beauty-rate-limiter"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+# Перед публикацией проверить уникальность namespace_id в аккаунте.
+[[ratelimits]]
+name = "CLIENT_LIMITER"
+namespace_id = "872391053"
+simple = { limit = 60, period = 60 }
+
+[[ratelimits]]
+name = "ADMIN_LIMITER"
+namespace_id = "872391054"
+simple = { limit = 20, period = 60 }
