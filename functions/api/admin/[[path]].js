@@ -71,14 +71,14 @@ export async function onRequest({request, env, params}) {
     if (path === 'schedule' && request.method === 'PUT') {
       const data = await request.json();
       if (!data || !id(data.masterId) || !validDate(data.date) || !Number.isInteger(data.startMinute) || !Number.isInteger(data.endMinute) || data.startMinute < 0 || data.endMinute > 1440 || data.startMinute >= data.endMinute || data.startMinute%30 || data.endMinute%30) return fail('Проверьте расписание.',400);
-      try { await env.DB.prepare('INSERT INTO schedule(master_id,day,start_minute,end_minute) VALUES(?,?,?,?) ON CONFLICT(master_id,day) DO UPDATE SET start_minute=excluded.start_minute,end_minute=excluded.end_minute').bind(data.masterId,data.date,data.startMinute,data.endMinute).run(); }
+      try { await env.DB.batch([env.DB.prepare('DELETE FROM schedule_closed WHERE master_id=? AND day=?').bind(data.masterId,data.date), env.DB.prepare('INSERT INTO schedule(master_id,day,start_minute,end_minute) VALUES(?,?,?,?) ON CONFLICT(master_id,day) DO UPDATE SET start_minute=excluded.start_minute,end_minute=excluded.end_minute').bind(data.masterId,data.date,data.startMinute,data.endMinute)]); }
       catch (err) { if (String(err).includes('schedule has bookings')) return fail('Расписание пересекается с существующей записью.',409); throw err; }
       return reply({ok:true});
     }
     if (path === 'schedule' && request.method === 'DELETE') {
       const data = await request.json();
       if (!data || !id(data.masterId) || !validDate(data.date)) return fail('Проверьте мастера и дату.',400);
-      try { await env.DB.prepare('DELETE FROM schedule WHERE master_id=? AND day=?').bind(data.masterId,data.date).run(); }
+      try { await env.DB.batch([env.DB.prepare('DELETE FROM schedule WHERE master_id=? AND day=?').bind(data.masterId,data.date), env.DB.prepare('INSERT OR IGNORE INTO schedule_closed(master_id,day) VALUES(?,?)').bind(data.masterId,data.date)]); }
       catch (err) { if (String(err).includes('schedule has bookings')) return fail('На этот день есть записи.',409); throw err; }
       return reply({ok:true});
     }
