@@ -93,5 +93,8 @@ export async function onRequest({request, env, params}) {
       return new Response(null,{status:204,headers:{'Set-Cookie':sessionCookie('',0),'Cache-Control':'no-store'}});
     }
     return fail('Маршрут не найден.',404);
-  } catch { return fail('Сервис временно недоступен.',503); }
+  } catch (err) {
+    if (String(err).includes('demo paused')) return fail('Изменения временно приостановлены.',503);
+    return fail('Сервис временно недоступен.',503);
+  }
 }

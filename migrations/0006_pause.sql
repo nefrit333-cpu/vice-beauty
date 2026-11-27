@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS demo_pause (id INTEGER PRIMARY KEY CHECK(id=1), paused INTEGER NOT NULL CHECK(paused IN (0,1)));
+INSERT OR IGNORE INTO demo_pause VALUES(1,0);
+CREATE TRIGGER IF NOT EXISTS pause_bookings_insert BEFORE INSERT ON bookings WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;
+CREATE TRIGGER IF NOT EXISTS pause_bookings_update BEFORE UPDATE ON bookings WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;
+CREATE TRIGGER IF NOT EXISTS pause_bookings_delete BEFORE DELETE ON bookings WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;
+CREATE TRIGGER IF NOT EXISTS pause_occupied_insert BEFORE INSERT ON occupied WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;
+CREATE TRIGGER IF NOT EXISTS pause_occupied_update BEFORE UPDATE ON occupied WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;
+CREATE TRIGGER IF NOT EXISTS pause_occupied_delete BEFORE DELETE ON occupied WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;
+CREATE TRIGGER IF NOT EXISTS pause_schedule_insert BEFORE INSERT ON schedule WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;
+CREATE TRIGGER IF NOT EXISTS pause_schedule_update BEFORE UPDATE ON schedule WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;
+CREATE TRIGGER IF NOT EXISTS pause_schedule_delete BEFORE DELETE ON schedule WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;
+CREATE TRIGGER IF NOT EXISTS pause_schedule_closed_insert BEFORE INSERT ON schedule_closed WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;
+CREATE TRIGGER IF NOT EXISTS pause_schedule_closed_update BEFORE UPDATE ON schedule_closed WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;
+CREATE TRIGGER IF NOT EXISTS pause_schedule_closed_delete BEFORE DELETE ON schedule_closed WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;
+CREATE TRIGGER IF NOT EXISTS pause_schedule_maintenance_insert BEFORE INSERT ON schedule_maintenance WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;
+CREATE TRIGGER IF NOT EXISTS pause_schedule_maintenance_update BEFORE UPDATE ON schedule_maintenance WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;
+CREATE TRIGGER IF NOT EXISTS pause_schedule_maintenance_delete BEFORE DELETE ON schedule_maintenance WHEN COALESCE((SELECT paused FROM demo_pause WHERE id=1),1)=1 BEGIN SELECT RAISE(ABORT,'demo paused'); END;

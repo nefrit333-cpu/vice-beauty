@@ -66,5 +66,8 @@ export async function onRequest({ request, env, params }) {
       return json({ id, message: 'Демозапись создана.', timezone: 'Europe/Moscow' }, 201);
     }
     return error('Маршрут не найден.', 404);
-  } catch { return error('Сервис временно недоступен. Попробуйте позже.', 503); }
+  } catch (err) {
+    if (String(err).includes('demo paused')) return error('Запись временно приостановлена. Попробуйте позже.', 503);
+    return error('Сервис временно недоступен. Попробуйте позже.', 503);
+  }
 }

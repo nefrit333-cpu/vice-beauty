@@ -10,6 +10,9 @@ with tempfile.TemporaryDirectory() as tmp:
     con = sqlite3.connect(db)
     for migration in sorted((root / 'migrations').glob('*.sql')):
         con.executescript(migration.read_text(encoding='utf-8'))
+    assert con.execute('SELECT paused FROM demo_pause WHERE id=1').fetchone()[0] == 1
+    assert con.execute("SELECT count(*) FROM sqlite_master WHERE type='trigger' AND name LIKE 'pause_%'").fetchone()[0] == 15
+    con.execute('UPDATE demo_pause SET paused=0 WHERE id=1')
     con.execute("INSERT INTO schedule VALUES (1,'2030-01-01',600,1200)")
     con.commit()
     con.close()
