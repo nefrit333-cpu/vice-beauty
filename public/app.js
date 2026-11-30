@@ -81,7 +81,14 @@ function renderServices() {
     title.append(heading, category);
     const duration = document.createElement('span'); duration.className = 'duration'; duration.textContent = `${item.duration} мин`;
     const price = document.createElement('span'); price.className = 'price'; price.textContent = formatPrice(item.price);
-    const link = document.createElement('a'); link.href = '#booking'; link.setAttribute('aria-label', `Записаться: ${item.name}`); link.textContent = '↗';
+    const link = document.createElement('a'); link.href = '#booking'; link.setAttribute('aria-label', `Записаться: ${item.name}`);
+    link.textContent = 'Записаться';
+    link.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      const bounds = link.getBoundingClientRect();
+      link.style.setProperty('--entry-x', `${event.clientX - bounds.left}px`);
+      link.style.setProperty('--entry-y', `${event.clientY - bounds.top}px`);
+    });
     link.addEventListener('click', () => { service.value = String(item.id); service.dispatchEvent(new Event('change')); });
     row.append(number, title, duration, price, link); list.append(row);
   }
@@ -148,7 +155,7 @@ form.addEventListener('submit', async event => {
   if (master.value && (!date.value || !date.validity.valid)) problems.push(['date', 'Выберите корректную дату не раньше сегодняшнего дня.']);
   const selected = form.querySelector('input[name="time"]:checked');
   if (master.value && date.value && date.validity.valid && !selected) problems.push(['time', 'Выберите свободное время.']);
-  if (!/^[\p{L}\p{M} -]{2,40}$/u.test(name.value.trim())) problems.push(['name', 'Введите вымышленное имя: от 2 до 40 букв.']);
+  if (!/^[\p{L}\p{M} -]{2,40}$/u.test(name.value.trim())) problems.push(['name', 'Введите имя: от 2 до 40 букв.']);
   if (problems.length) {
     setMessage('Проверьте заполнение формы.');
     for (const [key, text] of problems) fieldError(key, text);
@@ -156,11 +163,11 @@ form.addEventListener('submit', async event => {
     (first === 'time' ? timeOptions.querySelector('input') || date : fields[first]).focus();
     return;
   }
-  submit.disabled = true; setMessage('Сохраняем демозапись…');
+  submit.disabled = true; setMessage('Сохраняем запись…');
   const payload = {serviceId:Number(service.value), masterId:Number(master.value), date:date.value, time:selected.value, name:name.value.trim()};
   try {
     await api('/api/bookings', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
-    setMessage(`Готово! Демозапись на ${payload.date.split('-').reverse().join('.')} в ${payload.time} сохранена. Это не настоящий визит.`, true);
+    setMessage(`Готово! Запись на ${payload.date.split('-').reverse().join('.')} в ${payload.time} сохранена.`, true);
     await loadTimes();
   } catch (err) {
     if (err.status === 409) {
@@ -170,5 +177,13 @@ form.addEventListener('submit', async event => {
       (timeOptions.querySelector('input') || date).focus();
     } else setMessage(err.message || 'Не удалось создать запись. Попробуйте ещё раз.');
   } finally { submit.disabled = false; }
+});
+document.querySelectorAll('.header-link, .hero .button-primary').forEach((link) => {
+  link.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    const bounds = link.getBoundingClientRect();
+    link.style.setProperty('--entry-x', `${event.clientX - bounds.left}px`);
+    link.style.setProperty('--entry-y', `${event.clientY - bounds.top}px`);
+  });
 });
 loadServices();
