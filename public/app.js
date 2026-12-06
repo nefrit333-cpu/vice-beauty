@@ -4,11 +4,18 @@ const service = $('service');
 const master = $('master');
 const date = $('date');
 const name = $('name');
+name.disabled = true;
+name.placeholder = 'Ввод имени временно недоступен';
 const timeOptions = $('time-options');
 const timeMessage = $('time-message');
 const timeFieldset = $('time-fieldset');
 const message = $('form-message');
 const submit = $('submit');
+document.querySelector('.booking-intro .eyebrow').remove();
+const locationPreview = document.createElement('div');
+locationPreview.className = 'location-preview';
+locationPreview.innerHTML = '<div class="location-map" aria-hidden="true"><span>МОСКВА</span><strong>✳</strong></div><div><h3>Как нас найти</h3><p>Москва, Красная площадь</p><a href="https://yandex.ru/maps/?rtext=~55.753930,37.620795&rtt=auto" target="_blank" rel="noopener noreferrer">Проложить маршрут ↗</a></div>';
+document.querySelector('.booking-intro').append(locationPreview);
 let services = [];
 let masterRequest = 0;
 let timeRequest = 0;
@@ -74,6 +81,7 @@ function renderServices() {
   for (const [index, item] of services.entries()) {
     const row = document.createElement('article');
     row.className = 'service-row';
+    row.classList.add(`service-photo-${index + 1}`);
     const number = document.createElement('span'); number.className = 'number'; number.textContent = String(index + 1).padStart(2, '0');
     const title = document.createElement('div');
     const heading = document.createElement('h3'); heading.textContent = item.name;
@@ -146,39 +154,11 @@ async function loadTimes(notice = '') {
     timeMessage.textContent = err.status === 429 || err.status === 503 ? err.message : 'Не удалось загрузить время. Измените дату и попробуйте снова.';
   }
 }
-form.addEventListener('submit', async event => {
+form.addEventListener('submit', event => {
   event.preventDefault();
-  for (const key of Object.keys(fields)) fieldError(key);
-  const problems = [];
-  if (!service.value) problems.push(['service', 'Выберите услугу.']);
-  if (service.value && !master.value) problems.push(['master', 'Выберите мастера.']);
-  if (master.value && (!date.value || !date.validity.valid)) problems.push(['date', 'Выберите корректную дату не раньше сегодняшнего дня.']);
-  const selected = form.querySelector('input[name="time"]:checked');
-  if (master.value && date.value && date.validity.valid && !selected) problems.push(['time', 'Выберите свободное время.']);
-  if (!/^[\p{L}\p{M} -]{2,40}$/u.test(name.value.trim())) problems.push(['name', 'Введите имя: от 2 до 40 букв.']);
-  if (problems.length) {
-    setMessage('Проверьте заполнение формы.');
-    for (const [key, text] of problems) fieldError(key, text);
-    const first = problems[0][0];
-    (first === 'time' ? timeOptions.querySelector('input') || date : fields[first]).focus();
-    return;
-  }
-  submit.disabled = true; setMessage('Сохраняем запись…');
-  const payload = {serviceId:Number(service.value), masterId:Number(master.value), date:date.value, time:selected.value, name:name.value.trim()};
-  try {
-    await api('/api/bookings', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
-    setMessage(`Готово! Запись на ${payload.date.split('-').reverse().join('.')} в ${payload.time} сохранена.`, true);
-    await loadTimes();
-  } catch (err) {
-    if (err.status === 409) {
-      setMessage('Это время уже занято. Имя сохранено — выберите другое время.');
-      await loadTimes('Выберите другое свободное время');
-      fieldError('time', 'Выберите другое свободное время.');
-      (timeOptions.querySelector('input') || date).focus();
-    } else setMessage(err.message || 'Не удалось создать запись. Попробуйте ещё раз.');
-  } finally { submit.disabled = false; }
+  setMessage('Онлайн-запись временно недоступна.');
 });
-document.querySelectorAll('.header-link, .hero .button-primary').forEach((link) => {
+document.querySelectorAll('.header-link, .hero .button-primary, #submit').forEach((link) => {
   link.addEventListener('pointerenter', (event) => {
     if (event.pointerType !== 'mouse') return;
     const bounds = link.getBoundingClientRect();
@@ -186,4 +166,137 @@ document.querySelectorAll('.header-link, .hero .button-primary').forEach((link) 
     link.style.setProperty('--entry-y', `${event.clientY - bounds.top}px`);
   });
 });
+function enhanceSelect(select) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'select-wrapper';
+  select.before(wrapper);
+  wrapper.append(select);
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'select-trigger';
+  button.setAttribute('aria-haspopup', 'listbox');
+  button.setAttribute('aria-expanded', 'false');
+  const fieldLabel = select.id === 'service' ? 'Услуга' : 'Мастер';
+  const list = document.createElement('div');
+  list.className = 'select-menu';
+  list.setAttribute('role', 'listbox');
+  list.id = `${select.id}-menu`;
+  list.setAttribute('aria-label', fieldLabel);
+  button.setAttribute('aria-controls', list.id);
+  wrapper.append(button, list);
+  select.classList.add('select-native');
+  select.setAttribute('aria-hidden', 'true');
+  select.tabIndex = -1;
+
+  function close() {
+    wrapper.classList.remove('is-open');
+    button.setAttribute('aria-expanded', 'false');
+  }
+  function sync() {
+    button.disabled = select.disabled;
+    button.textContent = select.selectedOptions[0]?.textContent || '';
+    button.setAttribute('aria-label', `${fieldLabel}: ${button.textContent}`);
+    list.replaceChildren();
+    for (const item of select.options) {
+      if (!item.value) continue;
+      const choice = document.createElement('button');
+      choice.type = 'button';
+      choice.setAttribute('role', 'option');
+      choice.setAttribute('aria-selected', String(item.selected));
+      choice.textContent = item.textContent;
+      choice.addEventListener('click', () => {
+        select.value = item.value;
+        select.dispatchEvent(new Event('change', {bubbles:true}));
+        close();
+        button.focus();
+      });
+      list.append(choice);
+    }
+    if (select.disabled) close();
+  }
+  button.addEventListener('click', () => {
+    const opening = !wrapper.classList.contains('is-open');
+    document.querySelectorAll('.select-wrapper.is-open').forEach(element => {
+      element.classList.remove('is-open');
+      element.querySelector('.select-trigger').setAttribute('aria-expanded', 'false');
+    });
+    wrapper.classList.toggle('is-open', opening);
+    button.setAttribute('aria-expanded', String(opening));
+  });
+  wrapper.addEventListener('keydown', event => {
+    const choices = [...list.querySelectorAll('button')];
+    if (event.key === 'Escape') { close(); button.focus(); }
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      wrapper.classList.add('is-open');
+      button.setAttribute('aria-expanded', 'true');
+      const current = choices.indexOf(document.activeElement);
+      const next = event.key === 'ArrowDown' ? Math.min(current + 1, choices.length - 1) : current <= 0 ? choices.length - 1 : current - 1;
+      choices[next]?.focus();
+    }
+  });
+  wrapper.addEventListener('focusout', event => { if (!wrapper.contains(event.relatedTarget)) close(); });
+  document.addEventListener('click', event => { if (!wrapper.contains(event.target)) close(); });
+  select.addEventListener('change', sync);
+  new MutationObserver(sync).observe(select, {childList:true, attributes:true, subtree:true});
+  sync();
+}
+enhanceSelect(service);
+enhanceSelect(master);
+
+const reviewExamples = [
+  ['Алиса Морозова', 'Прекрасная стрижка и укладка — именно то, что хотелось.'],
+  ['Алиса Морозова', 'Алиса внимательно выслушала пожелания и подобрала форму.'],
+  ['Алиса Морозова', 'Волосы выглядят свежо, укладку легко повторить дома.'],
+  ['Мира Белова', 'Аккуратный маникюр и красивый оттенок покрытия.'],
+  ['Мира Белова', 'Мира помогла определиться с цветом и формой ногтей.'],
+  ['Мира Белова', 'Очень понравились внимание к деталям и результат.'],
+  ['Ева Соколова', 'Ева бережно оформила брови, результат выглядит естественно.'],
+  ['Ева Соколова', 'Ресницы выглядят выразительно и при этом натурально.'],
+  ['Ева Соколова', 'Комфортная процедура и аккуратная работа мастера.']
+];
+const reviewBlock = document.querySelector('.reviews-preview');
+reviewBlock.remove();
+const teamGrid = document.querySelector('.team-grid');
+for (const card of teamGrid.querySelectorAll('.team-card')) {
+  const masterName = card.querySelector('h3').textContent;
+  const examples = reviewExamples.filter(([master]) => master === masterName);
+  const section = document.createElement('section');
+  section.className = 'master-reviews';
+  section.setAttribute('aria-label', `Отзывы: ${masterName}`);
+  section.innerHTML = '<h4>Отзывы гостей</h4><div class="master-review-text"></div><div class="reviews-controls"><button type="button" aria-label="Предыдущий отзыв"><span class="review-button-fill" aria-hidden="true"></span></button><span class="review-count"></span><button type="button" aria-label="Следующий отзыв"><span class="review-button-fill" aria-hidden="true"></span></button></div>';
+  card.append(section);
+  const text = section.querySelector('.master-review-text');
+  const count = section.querySelector('.review-count');
+  const [previous, next] = section.querySelectorAll('button');
+  for (const button of [previous, next]) {
+    button.addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse') return;
+      const bounds = button.getBoundingClientRect();
+      button.style.setProperty('--entry-x', `${event.clientX - bounds.left}px`);
+      button.style.setProperty('--entry-y', `${event.clientY - bounds.top}px`);
+    });
+  }
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let index = 0;
+  let timer;
+  function showReview(nextIndex) {
+    index = (nextIndex + examples.length) % examples.length;
+    text.textContent = `«${examples[index][1]}»`;
+    count.textContent = `${index + 1} / ${examples.length}`;
+    if (!reducedMotion.matches) text.animate([{opacity:0}, {opacity:1}], {duration:1000, easing:'ease-in-out'});
+  }
+  function start() {
+    clearInterval(timer);
+    if (!reducedMotion.matches) timer = setInterval(() => showReview(index + 1), 6000);
+  }
+  previous.addEventListener('click', () => { showReview(index - 1); });
+  next.addEventListener('click', () => { showReview(index + 1); });
+  section.addEventListener('mouseenter', () => clearInterval(timer));
+  section.addEventListener('mouseleave', start);
+  section.addEventListener('focusin', () => clearInterval(timer));
+  section.addEventListener('focusout', event => { if (!section.contains(event.relatedTarget)) start(); });
+  showReview(0);
+  start();
+}
 loadServices();

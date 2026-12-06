@@ -34,11 +34,12 @@ for (const [label, run, group] of scenarios) {
       assert.ok((await response.json()).error);
     }
   });
-  test(`${label}: разрешение доходит до D1`, async () => {
+  test(`${label}: разрешённый запрос обрабатывается`, async () => {
     const fixture = setup('allow');
     await run({env:fixture.env});
     assert.deepEqual(fixture.groups,[group]);
-    assert.ok(fixture.calls()>0);
+    if (label === 'client booking') assert.equal(fixture.calls(), 0);
+    else assert.ok(fixture.calls()>0);
   });
 }
 

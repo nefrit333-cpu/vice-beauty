@@ -18,6 +18,7 @@ test('пауза защищает данные до и после миграци
       for (const statement of sql.trim().split(/(?<=;)\s*\n(?=(?:CREATE|INSERT|WITH|PRAGMA)\b)/)) await run(statement);
     };
     for (const file of ['0001_initial.sql','0002_booking_integrity.sql','0003_demo_schedule.sql','0004_admin.sql']) await apply('migrations/' + file);
+    await run("INSERT OR IGNORE INTO schedule(master_id,day,start_minute,end_minute) VALUES(1,'2026-12-05',600,1200),(1,'2026-12-06',600,1200),(1,'2026-12-07',600,1200)");
     const booking = (id,day) => run('INSERT INTO bookings(id,master_id,service_id,day,start_minute,duration,visitor_name) VALUES(?,1,1,?,600,90,?)', id,day,'Луна');
     await booking('before','2026-12-05');
     await apply('scripts/pause-before-0005.sql');
@@ -45,7 +46,7 @@ test('пауза защищает данные до и после миграци
     const request=new Request('https://example.test/api/bookings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({serviceId:1,masterId:1,date:'2026-12-06',time:'10:00',name:'Луна'})});
     const response=await client({request,env,params:{path:['bookings']}});
     assert.equal(response.status,503);
-    assert.match((await response.json()).error,/временно приостановлена/);
+    assert.match((await response.json()).error,/временно недоступна/);
     const token='a'.repeat(64);
     const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),b=>b.toString(16).padStart(2,'0')).join('');
     await run('INSERT INTO admin_sessions VALUES(?,?,?)',hash,'123',Math.floor(Date.now()/1000)+3600);
