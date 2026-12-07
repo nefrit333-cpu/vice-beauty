@@ -1,0 +1,19 @@
+name = "vice-beauty-maintenance-20261127"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["0 0 * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "vice-beauty-clean-20261127"
+database_id = "e6650adf-1685-4fc0-b4f7-ac5923d13683"
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+persist = true
+head_sampling_rate = 1

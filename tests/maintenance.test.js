@@ -19,7 +19,7 @@ test('обслуживание сохраняет закрытия, записи
     assert.equal(moscowDay(now - 1), '2026-11-24');
     assert.equal(moscowDay(now), '2026-11-25');
     await run("INSERT INTO schedule_maintenance VALUES(1,'2026-11-25',600,1200)");
-    await run("INSERT OR IGNORE INTO schedule VALUES(1,'2026-10-26',600,1200),(1,'2026-10-27',600,1200)");
+    await run("INSERT OR IGNORE INTO schedule VALUES(1,'2026-10-26',600,1200),(1,'2026-10-27',600,1200),(1,'2026-12-05',600,1200),(1,'2026-12-06',600,1200)");
     await run("INSERT INTO bookings(id,master_id,service_id,day,start_minute,duration,visitor_name) VALUES('old',1,1,'2026-10-26',600,90,'Луна'),('keep',1,1,'2026-10-27',600,90,'Луна')");
     await run("INSERT INTO schedule_closed VALUES(1,'2026-12-05')");
     await run("DELETE FROM schedule WHERE master_id=1 AND day='2026-12-05'");
