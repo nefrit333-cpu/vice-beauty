@@ -116,3 +116,9 @@ body{font-family:'Manrope',Arial,sans-serif;background:var(--ink);font-size:16px
 #submit{display:flex;width:min(250px,100%);min-height:58px;margin-inline:auto;background:var(--coral);color:#25151e;border-color:var(--coral)}
 #submit::before{background:#ffe0d4}
 #submit:hover,#submit:focus-visible{background:var(--coral);color:#25151e}
+@media (max-width: 760px) {
+  .header .brand small { text-align: left; }
+  .hero-content > .eyebrow { transform: translateY(14px); }
+  .master-reviews .reviews-controls { justify-content: center; }
+  .footer-inner { align-items: center; text-align: center; }
+}
